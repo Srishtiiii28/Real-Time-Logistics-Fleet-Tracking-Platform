@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real-Time Logistics & Fleet Tracking Platform</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+background:#f4f4f4;
+padding:20px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:#fff;
+padding:20px;
+border-radius:10px;
+}
+
+h1{
+text-align:center;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:10px;
+margin-bottom:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+background:#007bff;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:5px;
+cursor:pointer;
+}
+
+.dashboard{
+display:flex;
+gap:15px;
+margin:20px 0;
+}
+
+.card{
+flex:1;
+background:#f8f9fa;
+padding:15px;
+text-align:center;
+border-radius:8px;
+}
+
+.vehicle{
+border:1px solid #ddd;
+padding:15px;
+margin-top:10px;
+border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Real-Time Logistics & Fleet Tracking Platform</h1>
+
+<h2>Add Vehicle</h2>
+
+<input
+type="text"
+id="driver"
+placeholder="Driver Name">
+
+<input
+type="text"
+id="vehicle"
+placeholder="Vehicle Number">
+
+<input
+type="text"
+id="location"
+placeholder="Current Location">
+
+<select id="status">
+<option>In Transit</option>
+<option>Delivered</option>
+<option>Delayed</option>
+</select>
+
+<button onclick="addVehicle()">
+Add Vehicle
+</button>
+
+<div class="dashboard">
+
+<div class="card">
+<h3>Total Vehicles</h3>
+<h2 id="total">0</h2>
+</div>
+
+<div class="card">
+<h3>In Transit</h3>
+<h2 id="transit">0</h2>
+</div>
+
+<div class="card">
+<h3>Delivered</h3>
+<h2 id="delivered">0</h2>
+</div>
+
+<div class="card">
+<h3>Delayed</h3>
+<h2 id="delayed">0</h2>
+</div>
+
+</div>
+
+<h2>Fleet Details</h2>
+
+<div id="vehicleList"></div>
+
+</div>
+
+<script>
+
+let fleet =
+JSON.parse(
+localStorage.getItem("fleet")
+) || [];
+
+function addVehicle(){
+
+const driver =
+document.getElementById(
+"driver"
+).value;
+
+const vehicle =
+document.getElementById(
+"vehicle"
+).value;
+
+const location =
+document.getElementById(
+"location"
+).value;
+
+const status =
+document.getElementById(
+"status"
+).value;
+
+if(
+driver==="" ||
+vehicle==="" ||
+location===""){
+alert("Fill all fields");
+return;
+}
+
+fleet.push({
+driver,
+vehicle,
+location,
+status,
+date:new Date()
+.toLocaleString()
+});
+
+localStorage.setItem(
+"fleet",
+JSON.stringify(fleet)
+);
+
+document.getElementById(
+"driver"
+).value="";
+
+document.getElementById(
+"vehicle"
+).value="";
+
+document.getElementById(
+"location"
+).value="";
+
+renderFleet();
+}
+
+function renderFleet(){
+
+let html="";
+
+let transit=0;
+let delivered=0;
+let delayed=0;
+
+fleet.forEach(item=>{
+
+if(item.status==="In Transit")
+transit++;
+
+if(item.status==="Delivered")
+delivered++;
+
+if(item.status==="Delayed")
+delayed++;
+
+html += `
+<div class="vehicle">
+
+<h3>${item.vehicle}</h3>
+
+<p><b>Driver:</b> ${item.driver}</p>
+
+<p><b>Location:</b> ${item.location}</p>
+
+<p><b>Status:</b> ${item.status}</p>
+
+<p><b>Updated:</b> ${item.date}</p>
+
+</div>
+`;
+
+});
+
+document.getElementById(
+"vehicleList"
+).innerHTML = html;
+
+document.getElementById(
+"total"
+).innerText = fleet.length;
+
+document.getElementById(
+"transit"
+).innerText = transit;
+
+document.getElementById(
+"delivered"
+).innerText = delivered;
+
+document.getElementById(
+"delayed"
+).innerText = delayed;
+}
+
+renderFleet();
+
+</script>
+
+</body>
+</html>
